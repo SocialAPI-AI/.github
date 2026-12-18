@@ -2,10 +2,10 @@
 // SDK and tool cards, each in a light and a dark file. Text is outlined to paths, so no file
 // needs a font. Same inputs, same bytes.
 //
-//   node tools/page/build.mjs
+//   BRAND_DIR=<website checkout> node tools/page/build.mjs
 //
-// Inputs: the SocialAPI monorepo (SOCIALAPI_DIR, default C:/me/projects/SocialAPI) for Satoshi,
-// the logos and the platform marks; Sora and JetBrains Mono (both OFL, see tools/page/FONTS.md)
+// Inputs: the website's checkout (BRAND_DIR, the folder that holds app/fonts/ and public/) for
+// Satoshi and the platform marks; Sora and JetBrains Mono (both OFL, see tools/page/FONTS.md)
 // are fetched once from a pinned Fontsource release into tools/page/.cache/.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,8 +15,12 @@ import { loadFont, textPath } from './font.mjs';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const OUT = join(ROOT, 'profile/assets/page');
 const CACHE = join(ROOT, 'tools/page/.cache');
-const SOCIALAPI = process.env.SOCIALAPI_DIR ?? 'C:/me/projects/SocialAPI';
-const LANDING = join(SOCIALAPI, 'landing-page');
+const { BRAND_DIR } = process.env;
+const BRAND_FILES = ['app/fonts/Satoshi-Medium.woff2', 'app/fonts/Satoshi-Regular.woff2', 'public/platforms'];
+if (!BRAND_DIR || !BRAND_FILES.every((f) => existsSync(join(BRAND_DIR, f)))) {
+  console.error(`Set BRAND_DIR to the folder of the website's checkout that holds app/fonts/ and public/ (now: ${BRAND_DIR || 'not set'}).`);
+  process.exit(1);
+}
 
 const FONTSOURCE = 'https://cdn.jsdelivr.net/npm/@fontsource';
 const REMOTE_FONTS = {
@@ -36,13 +40,13 @@ async function cachedFont(url) {
 }
 
 const F = {
-  satoshi: loadFont(join(LANDING, 'app/fonts/Satoshi-Medium.woff2')),
-  satoshiRegular: loadFont(join(LANDING, 'app/fonts/Satoshi-Regular.woff2')),
+  satoshi: loadFont(join(BRAND_DIR, 'app/fonts/Satoshi-Medium.woff2')),
+  satoshiRegular: loadFont(join(BRAND_DIR, 'app/fonts/Satoshi-Regular.woff2')),
   sora: await cachedFont(REMOTE_FONTS.sora700),
   mono: await cachedFont(REMOTE_FONTS.mono400),
 };
 
-// Visual tokens from landing-page DESIGN.md, as the Goal's contract lists them.
+// Visual tokens from the brand's design rules.
 const THEMES = {
   light: { ink: '#171717', muted: '#737373', line: '#e5e5e5', strong: '#d4d4d4', green: '#22c55e', logo: { hex: '#0a0a0a', hexOpacity: 0.18, spoke: '#404040', node: '#2a2a2a', word: '#0a0a0a', glow: 0.12 } },
   dark: { ink: '#f0f6fc', muted: '#9198a1', line: '#3d444d', strong: '#656c76', green: '#4ade80', logo: { hex: '#ffffff', hexOpacity: 0.15, spoke: '#d4d4d4', node: '#e5e5e5', word: '#fafafa', glow: 0.15 } },
@@ -60,7 +64,7 @@ const text = (font, str, { x, y, size, tracking = 0, fill, anchor = 'start' }) =
   return `<path fill="${fill}" d="${d}"/>`;
 };
 
-// The logo from landing-page/public/logo.svg and logo-dark.svg, with its Sora wordmark outlined.
+// The website's logo (public/logo.svg and logo-dark.svg), with its Sora wordmark outlined.
 function logo(t, x, y) {
   const L = t.logo;
   const spokes = [[22, 7], [35, 14.5], [35, 29.5], [22, 37], [9, 29.5], [9, 14.5]];
@@ -100,7 +104,7 @@ const BLACK_MARKS = new Set(['threads', 'tiktok', 'x']);
 function inlineMark(file, id, x, y, size, fill) {
   const src = readFileSync(file, 'utf8')
     .replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>|<!--[\s\S]*?-->/g, '')
-    // The flat files carry desaturated brand colours; DESIGN.md names the right ones.
+    // The flat files carry desaturated brand colours; the brand's design rules name the right ones.
     .replace(/#4460A0/gi, '#1877F2')
     .replace(/#c4302b/gi, '#FF0000');
   const [, attrs, body] = src.match(/<svg\b([^>]*)>([\s\S]*)<\/svg>/);
@@ -156,7 +160,7 @@ function banner(themeName) {
   const marks = PLATFORMS.map(([id, colour, mono], i) => {
     const x0 = xs[i] - 0.5 - tile / 2;
     const darkMono = themeName === 'dark' && BLACK_MARKS.has(id);
-    const file = darkMono ? join(LANDING, 'public/platforms/mono', mono) : join(LANDING, 'public/platforms', colour);
+    const file = darkMono ? join(BRAND_DIR, 'public/platforms/mono', mono) : join(BRAND_DIR, 'public/platforms', colour);
     return `<rect x="${num(x0 + 0.5)}" y="${tileTop + 0.5}" width="${tile - 1}" height="${tile - 1}" rx="8" fill="none" stroke="${t.line}"/>` +
       inlineMark(file, id, x0 + 9, tileTop + 9, 22, darkMono ? t.ink : undefined);
   }).join('');
@@ -205,10 +209,10 @@ const CARDS = [
   { slug: 'typescript', name: 'TypeScript', kind: 'SDK', blurb: 'TypeScript client for the REST API', repo: 'SocialAPI-AI/socialapi-typescript', soon: true },
   { slug: 'dotnet', name: '.NET', kind: 'SDK', blurb: '.NET client for the REST API', repo: 'SocialAPI-AI/socialapi-dotnet', soon: true },
   { slug: 'java', name: 'Java', kind: 'SDK', blurb: 'Java client for the REST API', repo: 'SocialAPI-AI/socialapi-java', soon: true },
+  { slug: 'rust', name: 'Rust', kind: 'SDK', blurb: 'Rust client for the REST API', repo: 'SocialAPI-AI/socialapi-rust', soon: true },
   { slug: 'cli', name: 'CLI', kind: 'Tool', blurb: 'Publish and reply from a terminal', repo: 'SocialAPI-AI/socialapi-cli' },
   { slug: 'agent', name: 'Agent skills', kind: 'Agents', blurb: 'Skills and a plugin for AI agents', repo: 'SocialAPI-AI/socialapi-agent' },
   { slug: 'n8n', name: 'n8n node', kind: 'n8n', blurb: 'Action and trigger nodes for n8n', repo: 'SocialAPI-AI/n8n-nodes-socialapi' },
-  { slug: 'docs', name: 'Docs', kind: 'Docs', blurb: 'Guides and the API reference', repo: 'SocialAPI-AI/docs' },
 ];
 const CARD_W = 276, CARD_H = 120;
 

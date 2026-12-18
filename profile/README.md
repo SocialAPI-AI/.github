@@ -69,10 +69,10 @@ npx skills add SocialAPI-AI/socialapi-agent
 <a href="https://github.com/SocialAPI-AI/socialapi-typescript"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/page/card-typescript-dark.svg"><img src="./assets/page/card-typescript-light.svg" alt="TypeScript SDK, coming soon, socialapi-typescript" width="276" height="120"></picture></a>
 <a href="https://github.com/SocialAPI-AI/socialapi-dotnet"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/page/card-dotnet-dark.svg"><img src="./assets/page/card-dotnet-light.svg" alt=".NET SDK, coming soon, socialapi-dotnet" width="276" height="120"></picture></a>
 <a href="https://github.com/SocialAPI-AI/socialapi-java"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/page/card-java-dark.svg"><img src="./assets/page/card-java-light.svg" alt="Java SDK, coming soon, socialapi-java" width="276" height="120"></picture></a>
+<a href="https://github.com/SocialAPI-AI/socialapi-rust"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/page/card-rust-dark.svg"><img src="./assets/page/card-rust-light.svg" alt="Rust SDK, coming soon, socialapi-rust" width="276" height="120"></picture></a>
 <a href="https://github.com/SocialAPI-AI/socialapi-cli"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/page/card-cli-dark.svg"><img src="./assets/page/card-cli-light.svg" alt="CLI, socialapi-cli" width="276" height="120"></picture></a>
 <a href="https://github.com/SocialAPI-AI/socialapi-agent"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/page/card-agent-dark.svg"><img src="./assets/page/card-agent-light.svg" alt="Agent skills and plugin, socialapi-agent" width="276" height="120"></picture></a>
 <a href="https://github.com/SocialAPI-AI/n8n-nodes-socialapi"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/page/card-n8n-dark.svg"><img src="./assets/page/card-n8n-light.svg" alt="n8n node, n8n-nodes-socialapi" width="276" height="120"></picture></a>
-<a href="https://github.com/SocialAPI-AI/docs"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/page/card-docs-dark.svg"><img src="./assets/page/card-docs-light.svg" alt="Docs, guides and the API reference" width="276" height="120"></picture></a>
 </p>
 
 | | Install |
@@ -82,6 +82,7 @@ npx skills add SocialAPI-AI/socialapi-agent
 | [TypeScript](https://github.com/SocialAPI-AI/socialapi-typescript) | `npm install socialapi` **Coming soon** |
 | [.NET](https://github.com/SocialAPI-AI/socialapi-dotnet) | `dotnet add package SocialAPI.Sdk` **Coming soon** |
 | [Java](https://github.com/SocialAPI-AI/socialapi-java) | **Coming soon** |
+| [Rust](https://github.com/SocialAPI-AI/socialapi-rust) | **Coming soon** |
 | [CLI](https://github.com/SocialAPI-AI/socialapi-cli) | `npm install -g socialapi-cli` |
 | [Agent skills and plugin](https://github.com/SocialAPI-AI/socialapi-agent) | `npx skills add SocialAPI-AI/socialapi-agent` |
 | [n8n node](https://github.com/SocialAPI-AI/n8n-nodes-socialapi) | `n8n-nodes-socialapi`, from Community nodes in n8n |
