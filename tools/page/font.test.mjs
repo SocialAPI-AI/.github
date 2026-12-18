@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { loadFont, textPath } from './font.mjs';
 
 const MONO = fileURLToPath(new URL('.cache/jetbrains-mono-latin-400-normal.woff2', import.meta.url));
-const SATOSHI = join(process.env.SOCIALAPI_DIR ?? 'C:/me/projects/SocialAPI', 'landing-page/app/fonts/Satoshi-Medium.woff2');
+const { BRAND_DIR } = process.env; // the same folder build.mjs reads
 
 test('a monospaced line is 0.6 em per character, outlined into closed contours', { skip: !existsSync(MONO) }, () => {
   const font = loadFont(MONO);
@@ -20,8 +20,8 @@ test('a monospaced line is 0.6 em per character, outlined into closed contours',
   assert.match(parts[0], /^M[\d. ]+[LQ]/);
 });
 
-test('pair kerning tightens AV in Satoshi', { skip: !existsSync(SATOSHI) }, () => {
-  const font = loadFont(SATOSHI);
+test('pair kerning tightens AV in Satoshi', { skip: !BRAND_DIR }, () => {
+  const font = loadFont(join(BRAND_DIR, 'app/fonts/Satoshi-Medium.woff2'));
   const a = textPath(font, 'A', { size: 100 }).width, v = textPath(font, 'V', { size: 100 }).width;
   assert.ok(textPath(font, 'AV', { size: 100 }).width < a + v);
   assert.throws(() => textPath(font, '\u4e00', { size: 10 }), /glyph missing/);

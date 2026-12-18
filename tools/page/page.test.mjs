@@ -1,5 +1,6 @@
 // Checks the committed page against its rules: node --test tools/page/page.test.mjs
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -23,9 +24,20 @@ function assertWellFormed(xml, name) {
   assert.doesNotMatch(body, /&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);)/i, `${name}: bad entity`);
 }
 
-test('there is a banner and a card pair for every item', () => {
-  assert.ok(svgs.includes('banner-light.svg') && svgs.includes('banner-dark.svg'));
-  assert.equal(svgs.filter((f) => f.startsWith('card-')).length, 18);
+test('there is a banner and a card pair for every item, in the order of the grid', () => {
+  const cards = ['python', 'go', 'typescript', 'dotnet', 'java', 'rust', 'cli', 'agent', 'n8n'];
+  assert.deepEqual([...README.matchAll(/card-(\w+)-light\.svg/g)].map((m) => m[1]), cards);
+  const files = ['banner', ...cards.map((c) => `card-${c}`)].flatMap((n) => [`${n}-dark.svg`, `${n}-light.svg`]);
+  assert.deepEqual([...svgs].sort(), files.sort());
+});
+
+test('the build stops and says what to set when the brand files are missing', () => {
+  const { BRAND_DIR, ...env } = process.env;
+  for (const extra of [{}, { BRAND_DIR: ASSETS }]) {
+    const { status, stderr } = spawnSync(process.execPath, [join(ROOT, 'tools/page/build.mjs')], { env: { ...env, ...extra }, encoding: 'utf8' });
+    assert.equal(status, 1);
+    assert.match(stderr, /^Set BRAND_DIR to /);
+  }
 });
 
 for (const f of svgs) {
@@ -51,7 +63,7 @@ test('the banner is 846 wide and stops moving for reduced motion', () => {
   }
 });
 
-test('the README embeds the coverage chart exactly as the contract says', () => {
+test('the README embeds the coverage chart with its link and alt text', () => {
   assert.ok(README.includes('<a href="https://docs.social-api.ai/platforms/overview"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/coverage/coverage-dark.svg"><img src="./assets/coverage/coverage-light.svg" alt="What each of the 13 platforms supports: publishing, scheduling, comments, replies, DMs, mentions, reviews, analytics and automations" width="846"></picture></a>'));
 });
 
@@ -67,13 +79,19 @@ test('the picture elements never combine a width query with the colour query', (
 });
 
 test('the page keeps the writing rules', () => {
-  const banned = [/·/, /—/, /\bseamless/i, /game-changer/i, /shields\.io/i, /\btreg\b/i, /x\.com/i, /twitter\.com/i,
-    /SocialAPI-AI\/(api|dashboard|landing-page|admin|infra|auth|partners|media-proxy|mcp-gateway|mcp-socialapi|mcp-gsc|core)\b/];
+  const banned = [/·/, /—/, /\bseamless/i, /game-changer/i, /shields\.io/i, /x\.com/i, /twitter\.com/i];
   for (const re of banned) assert.doesNotMatch(README, re);
   assert.doesNotMatch(README.replaceAll('SOCAPI_KEY', ''), /SocAPI/i);
   // Figures in prose: only 13 (90+ is allowed but unused). Code blocks, attributes and URLs are not prose.
   const prose = README.replace(/```[\s\S]*?```/g, '').replace(/`[^`]*`/g, '').replace(/<[^>]*>/g, '').replace(/\([^)]*\)/g, '').replace(/n8n/g, '');
   for (const [n] of prose.matchAll(/\d+\+?/g)) assert.ok(['13', '90+'].includes(n), `figure ${n} in prose`);
+});
+
+test('the page names only public repos of the organization', () => {
+  const open = ['docs', 'socialapi-python', 'socialapi-go', 'socialapi-typescript', 'socialapi-dotnet', 'socialapi-java',
+    'socialapi-rust', 'socialapi-cli', 'socialapi-agent', 'n8n-nodes-socialapi'];
+  const named = [...README.matchAll(/SocialAPI-AI\/([\w.-]+)/gi)].map((m) => m[1]);
+  assert.deepEqual(named.filter((repo) => !open.includes(repo)), []);
 });
 
 test('install commands and Coming soon tags match the plan', () => {
@@ -84,6 +102,7 @@ test('install commands and Coming soon tags match the plan', () => {
     TypeScript: ['`npm install socialapi`', true],
     '.NET': ['`dotnet add package SocialAPI.Sdk`', true],
     Java: [null, true],
+    Rust: [null, true],
     CLI: ['`npm install -g socialapi-cli`', false],
     'Agent skills and plugin': ['`npx skills add SocialAPI-AI/socialapi-agent`', false],
     'n8n node': ['`n8n-nodes-socialapi`', false],

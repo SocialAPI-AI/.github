@@ -46,7 +46,7 @@ body{margin:0;padding:16px;background:${background}}
 // A small Chrome DevTools Protocol client over the WebSocket built into Node 22.
 async function launchChrome() {
   const profile = mkdtempSync(join(tmpdir(), 'page-preview-'));
-  const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--force-prefers-no-reduced-motion', '--allow-file-access-from-files', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const wsUrl = await new Promise((resolve, reject) => {
     let err = '';
     proc.stderr.on('data', (d) => {

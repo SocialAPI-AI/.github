@@ -2,7 +2,7 @@
 
 The SVGs in `profile/assets/page/` draw their text as outlines (paths). No SVG embeds or links a font.
 
-- **Satoshi** (Medium and Regular), by Indian Type Foundry, used under the ITF Free Font License. The build reads it from the SocialAPI monorepo (`landing-page/app/fonts/`). This repo holds no copy.
+- **Satoshi** (Medium and Regular), by Indian Type Foundry, used under the ITF Free Font License. The build reads it from the website's source, which is not in this repo. This repo holds no copy.
 - **Sora** (Bold), for the logo's wordmark, from Fontsource `@fontsource/sora@5.2.8`, SIL Open Font License 1.1.
 - **JetBrains Mono** (Regular), for labels and code, from Fontsource `@fontsource/jetbrains-mono@5.2.8`, SIL Open Font License 1.1.
 

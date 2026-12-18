@@ -57,8 +57,8 @@ changes shape on purpose.
 `github-actions[bot]` only when they changed. A failed build fails the run and commits nothing.
 
 GitHub turns off scheduled workflows on a public repository after 60 days with no commit.
-If the chart has not changed for that long, the schedule stops: run the workflow by hand
-from the Actions tab (or turn it back on there) to wake it.
+If the chart has not changed for that long, the schedule stops: turn it back on from the
+Actions tab (Coverage chart, Enable workflow), then run it by hand to redraw the chart now.
 
 ## Files
 
