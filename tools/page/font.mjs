@@ -1,5 +1,5 @@
-// Minimal WOFF2 / TrueType reader: enough to turn a line of text into SVG path data.
-// Reads cmap (format 4), hmtx, glyf (WOFF2-transformed or plain) and GPOS pair kerning.
+// Minimal WOFF2 reader: enough to turn a line of text into SVG path data.
+// Reads cmap (format 4), hmtx, the WOFF2-transformed glyf table and GPOS pair kerning.
 import { readFileSync } from 'node:fs';
 import { brotliDecompressSync } from 'node:zlib';
 
@@ -54,19 +54,6 @@ function readWoff2Tables(buf) {
   for (const t of dir) {
     tables[t.tag] = { data: data.subarray(off, off + t.length), transformed: t.transformed };
     off += t.length;
-  }
-  return tables;
-}
-
-function readSfntTables(buf) {
-  const r = new Reader(buf, 4);
-  const n = r.u16();
-  const tables = {};
-  for (let i = 0; i < n; i++) {
-    const p = 12 + i * 16;
-    const tag = buf.toString('latin1', p, p + 4);
-    const off = buf.readUInt32BE(p + 8), len = buf.readUInt32BE(p + 12);
-    tables[tag] = { data: buf.subarray(off, off + len), transformed: false };
   }
   return tables;
 }
@@ -145,44 +132,6 @@ function decodeTransformedGlyf(data) {
       contours.push(pts);
     }
     glyphS.u255();
-    glyphs.push({ contours });
-  }
-  return glyphs;
-}
-
-function decodePlainGlyf(glyf, loca, numGlyphs, longLoca) {
-  const lr = new Reader(loca);
-  const offs = Array.from({ length: numGlyphs + 1 }, () => (longLoca ? lr.u32() : lr.u16() * 2));
-  const glyphs = [];
-  for (let g = 0; g < numGlyphs; g++) {
-    if (offs[g] === offs[g + 1]) { glyphs.push({ contours: [] }); continue; }
-    const r = new Reader(glyf, offs[g]);
-    const n = r.i16(); r.p += 8;
-    if (n < 0) { glyphs.push({ comps: readComposite(r).comps }); continue; }
-    const ends = Array.from({ length: n }, () => r.u16());
-    r.p += r.u16();
-    const total = ends[n - 1] + 1;
-    const flags = [];
-    while (flags.length < total) {
-      const f = r.u8(); flags.push(f);
-      if (f & 8) for (let k = r.u8(); k > 0; k--) flags.push(f);
-    }
-    const coord = (short, same) => {
-      const out = []; let v = 0;
-      for (const f of flags) {
-        if (f & short) v += f & same ? r.u8() : -r.u8();
-        else if (!(f & same)) v += r.i16();
-        out.push(v);
-      }
-      return out;
-    };
-    const xs = coord(2, 16), ys = coord(4, 32);
-    const contours = [];
-    let s = 0;
-    for (const e of ends) {
-      contours.push(flags.slice(s, e + 1).map((f, i) => ({ x: xs[s + i], y: ys[s + i], on: !!(f & 1) })));
-      s = e + 1;
-    }
     glyphs.push({ contours });
   }
   return glyphs;
@@ -312,15 +261,11 @@ function readKerning(data) {
 }
 
 export function loadFont(path) {
-  const buf = readFileSync(path);
-  const t = buf.readUInt32BE(0) === 0x774f4632 ? readWoff2Tables(buf) : readSfntTables(buf);
-  const head = t.head.data, hhea = t.hhea.data, maxp = t.maxp.data;
-  const unitsPerEm = head.readUInt16BE(18);
-  const numGlyphs = maxp.readUInt16BE(4);
-  const numHMetrics = hhea.readUInt16BE(34);
-  const glyphs = t.glyf.transformed
-    ? decodeTransformedGlyf(t.glyf.data)
-    : decodePlainGlyf(t.glyf.data, t.loca.data, numGlyphs, head.readInt16BE(50) === 1);
+  const t = readWoff2Tables(readFileSync(path));
+  if (!t.glyf.transformed) throw new Error(`${path}: glyf table is not WOFF2-transformed`);
+  const unitsPerEm = t.head.data.readUInt16BE(18);
+  const numHMetrics = t.hhea.data.readUInt16BE(34);
+  const glyphs = decodeTransformedGlyf(t.glyf.data);
   const hm = t.hmtx.data;
   // A transformed hmtx starts with a flags byte; advances come first either way.
   const hOff = t.hmtx.transformed ? 1 : 0, stride = t.hmtx.transformed ? 2 : 4;

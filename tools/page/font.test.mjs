@@ -26,3 +26,7 @@ test('pair kerning tightens AV in Satoshi', { skip: !existsSync(SATOSHI) }, () =
   assert.ok(textPath(font, 'AV', { size: 100 }).width < a + v);
   assert.throws(() => textPath(font, '\u4e00', { size: 10 }), /glyph missing/);
 });
+
+test('a file that is not WOFF2 is refused', () => {
+  assert.throws(() => loadFont(fileURLToPath(import.meta.url)), /not WOFF2/);
+});
